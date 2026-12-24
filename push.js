@@ -65,7 +65,7 @@ window.LJFCPush=(()=>{
  function wire(){
   if(config.mode!=='pilot'||!data||!['Admin','Parent'].includes(data.user.role)||tab!=='overview')return;
   const panel=document.createElement('section');panel.className='panel';
-  panel.innerHTML='<h2>Notifikasi telefon (ujian)</h2><p class="muted">Peringatan 7hb hanya dihantar jika ujian jadual diaktifkan dan akaun ujian memilih untuk menerimanya. Tiada butiran pemain dalam notifikasi.</p><div class="actions"><button id="push-enable">Aktifkan / kemaskini</button><button class="secondary" id="push-test">Hantar ujian</button><button class="secondary" id="push-disable">Matikan</button></div>';
+  panel.innerHTML='<h2>Notifikasi telefon (ujian)</h2><p class="muted">Ujian penghantaran hanya untuk akaun ujian berdaftar selepas sesi UAT terbuka ditutup. Peringatan 7hb memerlukan ujian jadual diaktifkan. Tiada butiran pemain dalam notifikasi.</p><div class="actions"><button id="push-enable">Aktifkan / kemaskini</button><button class="secondary" id="push-test">Hantar ujian</button><button class="secondary" id="push-disable">Matikan</button></div>';
   $('#content').append(panel);
   $('#push-enable').onclick=()=>run(enable);$('#push-test').onclick=()=>run(test);$('#push-disable').onclick=()=>run(disable);
  }
