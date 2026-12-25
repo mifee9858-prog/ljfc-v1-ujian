@@ -1,4 +1,4 @@
-const CACHE='ljfc-v1-test-shell-v4';
+const CACHE='ljfc-v1-test-shell-v5';
 const STATIC=['./index.html','./style.css','./app.js','./config.js','./firebase-public.js','./push.js','./manifest.webmanifest','./logo.webp','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ljfc-v1-test-shell-')&&k!==CACHE).map(k=>caches.delete(k))))));
