@@ -11,7 +11,7 @@
 .registration-form .form-grid{grid-template-columns:minmax(0,1fr);gap:20px}
 .registration-form .form-grid label{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.015em;color:#101e43}
 .registration-form .form-grid input,.registration-form .form-grid select{min-height:48px;font-size:16px;line-height:1.4;font-weight:400;border-color:#495974;border-radius:9px;margin-top:9px;text-transform:none;letter-spacing:normal}
-.registration-form .photo-field{margin-top:24px}
+.registration-form .photo-field{margin:0 0 24px}
 .registration-form .photo-field label{font-size:14px;text-transform:uppercase}
 .registration-form>button[type=submit]{min-height:48px;width:100%}
 @media(max-width:520px){.registration-form .form-grid{gap:16px}.registration-form .form-grid label{font-size:14px}}
