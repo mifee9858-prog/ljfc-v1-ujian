@@ -57,6 +57,11 @@ function demoApi(a,b){
   if(j!==''&&demo.players.some(x=>x.id!==p.id&&x.category===p.category&&String(x.jersey??'')!==''&&Number(x.jersey)===Number(j)))throw Error('Nombor jersi sudah digunakan dalam kategori ini.');
   p.jersey=j;return {jersey:j};
  }
+ if(a==='photoBatch'&&['Admin','Bendahari','Pengurus','Parent'].includes(role)){
+  const ids=b.playerIds;
+  if(!Array.isArray(ids)||ids.length<1||ids.length>3||new Set(ids).size!==ids.length||ids.some(id=>!permitted().some(p=>p.id===id)))throw Error('Akses gambar ditolak.');
+  return {photos:ids.map(id=>{const p=permitted().find(p=>p.id===id);return p.photo?{playerId:id,...p.photo}:{playerId:id,error:'Gambar tidak tersedia.'};})};
+ }
  if(a==='photoView'&&['Admin','Bendahari','Pengurus','Parent'].includes(role)){const p=permitted().find(x=>x.id===b.playerId);if(!p?.photo)throw Error('Gambar tidak tersedia.');return p.photo;}
  if(a==='receiptView')throw Error('Demo: tiada fail resit sebenar disimpan.');
  throw Error('Akses ditolak.');
@@ -92,7 +97,7 @@ function render(){
  const {user,players,payments,period,due}=data;const role=user.role;const current=payments.filter(p=>p.type==='Bulanan'&&String(p.year)+'-'+String(p.month).padStart(2,'0')===period);
  const outstanding=payments.filter(p=>['Unpaid','Rejected'].includes(p.status));
  const nav=navs();if(!nav.some(n=>n[0]===tab))tab='overview';
- app.innerHTML='<div class="hero"><span class="tag">'+(config.mode==='demo'?'V1.1 UJIAN • DEMO':'V1.1 • AKAUN UJIAN')+'</span><h1>Dashboard '+esc(role)+(staffScoped.includes(role)?' · '+esc((user.categories||[]).join(', ')||'Belum ditugaskan'):'')+'</h1><p>Selamat datang ke Lestari Junior FC. <span class="period">'+esc(period)+'</span></p></div><nav>'+nav.map(([id,label])=>'<button data-tab="'+id+'" class="'+(id===tab?'active':'')+'">'+label+'</button>').join('')+'<button id="install" '+(installPrompt?'':'hidden')+'>Pasang app</button></nav><div id="content"></div>';
+ app.innerHTML='<div class="hero"><span class="tag">'+(config.mode==='demo'?'V1.1.1 UJIAN • DEMO':'V1.1.1 • AKAUN UJIAN')+'</span><h1>Dashboard '+esc(role)+(staffScoped.includes(role)?' · '+esc((user.categories||[]).join(', ')||'Belum ditugaskan'):'')+'</h1><p>Selamat datang ke Lestari Junior FC. <span class="period">'+esc(period)+'</span></p></div><nav>'+nav.map(([id,label])=>'<button data-tab="'+id+'" class="'+(id===tab?'active':'')+'">'+label+'</button>').join('')+'<button id="install" '+(installPrompt?'':'hidden')+'>Pasang app</button></nav><div id="content"></div>';
  const c=$('#content');
  if(tab==='overview'&&role==='Editor')c.innerHTML='<section class="panel"><h2>Pengurusan kandungan</h2><p>Gunakan menu Kandungan untuk draf, pratonton dan terbitkan berita atau jadual ujian.</p></section>';
  if(tab==='overview'&&role!=='Editor'){
@@ -129,20 +134,26 @@ function showProfile(){
  wirePhoto();loadProfilePhotos(profileEpoch);
 }
 async function loadProfilePhotos(epoch){
- // Only images for the parent's filtered data; authenticated API checks ownership again.
- // Fetch one at a time, keep object URLs only while this tab is displayed.
- for(const box of app.querySelectorAll('[data-profile-photo]')){
-  if(epoch!==profileEpoch||!box.isConnected)return;
+ const boxes=Array.from(app.querySelectorAll('[data-profile-photo]'));
+ for(let i=0;i<boxes.length;i+=3){
+  const group=boxes.slice(i,i+3);
+  if(epoch!==profileEpoch)return;
   try{
-   const r=await api('photoView',{playerId:box.dataset.profilePhoto});
-   if(epoch!==profileEpoch||!box.isConnected)return;
-   if(!['image/jpeg','image/png'].includes(r.mime)||typeof r.base64!=='string'||r.base64.length>1398104)throw Error('Gambar tidak sah.');
-   const blob=new Blob([Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0))],{type:r.mime});
-   const url=URL.createObjectURL(blob);profileUrls.push(url);
-   const img=document.createElement('img');img.alt='Gambar pemain';img.src=url;img.decoding='async';
-   img.onerror=()=>{if(box.isConnected)box.textContent='Gambar tidak tersedia';};
-   box.replaceChildren(img);
-  }catch(_){if(epoch===profileEpoch&&box.isConnected)box.textContent='Gambar tidak tersedia';}
+   const result=await api('photoBatch',{playerIds:group.map(box=>box.dataset.profilePhoto)});
+   if(epoch!==profileEpoch)return;
+   const photos=new Map((result.photos||[]).map(r=>[r.playerId,r]));
+   for(const box of group){
+    if(!box.isConnected)continue;
+    try{
+     const r=photos.get(box.dataset.profilePhoto);
+     if(!r||!['image/jpeg','image/png'].includes(r.mime)||typeof r.base64!=='string'||r.base64.length>1398104)throw Error('Gambar tidak sah.');
+     const blob=new Blob([Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0))],{type:r.mime});
+     const url=URL.createObjectURL(blob);profileUrls.push(url);
+     const img=document.createElement('img');img.alt='Gambar pemain';img.src=url;img.decoding='async';
+     img.onerror=()=>{if(box.isConnected)box.textContent='Gambar tidak tersedia';};box.replaceChildren(img);
+    }catch(_){box.textContent='Gambar tidak tersedia';}
+   }
+  }catch(_){if(epoch===profileEpoch)group.forEach(box=>{if(box.isConnected)box.textContent='Gambar tidak tersedia';});}
  }
 }
 function showPlayers(){
@@ -215,7 +226,7 @@ let homeEpoch11=0;
 function login(){
  document.body?.classList?.add('public-home11');
  clearProfilePhotos();data=null;$('#logout').hidden=true;const epoch=++homeEpoch11;
- app.innerHTML='<section class="public11"><div class="public-nav11"><a href="#utama"><img src="logo.webp" alt="Logo LJFC"></a><strong>LESTARI JUNIOR FC</strong><div class="public-navlinks"><a href="#utama">Utama</a><a href="#jadual">Jadual</a><a href="#berita">Berita</a></div><button class="login-icon11" id="access11" aria-label="Log masuk" title="Log masuk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M3 21v-2a9 9 0 0 1 18 0v2z"/></svg></button></div><section id="utama" class="stadium11"><div><span class="tag">UAT · V1.1</span><h1>LESTARI<br>JUNIOR FC</h1><p>Since 2012</p></div></section><div id="publicContent11" class="public-body11"><p class="muted">Memuatkan kandungan ujian…</p></div></section>';
+ app.innerHTML='<section class="public11"><div class="public-nav11"><a href="#utama"><img src="logo.webp" alt="Logo LJFC"></a><strong>LESTARI JUNIOR FC</strong><div class="public-navlinks"><a href="#utama">Utama</a><a href="#jadual">Jadual</a><a href="#berita">Berita</a></div><button class="login-icon11" id="access11" aria-label="Log masuk" title="Log masuk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M3 21v-2a9 9 0 0 1 18 0v2z"/></svg></button></div><section id="utama" class="stadium11"><div><span class="tag">UAT · V1.1.1</span><h1>LESTARI<br>JUNIOR FC</h1><p>Since 2012</p></div></section><div id="publicContent11" class="public-body11"><p class="muted">Memuatkan kandungan ujian…</p></div></section>';
  $('#access11').onclick=()=>{++homeEpoch11;loginForm();};
  api('publicContent').then(v=>{if(epoch!==homeEpoch11||data||!$('#publicContent11'))return;renderPublic11(v);}).catch(()=>{if(epoch===homeEpoch11&&$('#publicContent11'))$('#publicContent11').textContent='Kandungan belum tersedia. Log masuk melalui ikon di atas.';});
 }
@@ -272,4 +283,7 @@ function editContent11(item={}){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if($('#install'))$('#install').hidden=false;});
 $('#logout').onclick=()=>run(async()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());try{await window.LJFCPush?.beforeLogout();await api('logout');}finally{token='';demoRole='';tab='overview';financeMonth11='';financeCategory11='';login();}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-login();run(callback);
+if(new URLSearchParams(location.search).has('code')||new URLSearchParams(location.search).has('error')){
+ app.innerHTML='<section class="panel"><p>Memproses log masuk…</p></section>';
+ run(async()=>{try{if(!await callback())login();}catch(err){token='';login();throw err;}});
+}else login();
