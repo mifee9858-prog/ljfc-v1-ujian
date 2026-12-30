@@ -88,3 +88,54 @@
 @media print{header,nav,#export11,#print11,.hero,.form-grid,#toast{display:none!important}body,main,.panel{background:white;max-width:none;padding:0;margin:0;box-shadow:none}.table-wrap{overflow:visible}table{min-width:0}}
 .public-home11>header{display:none}.public-home11 main{max-width:1440px;padding:0 18px 40px}.public-home11 .public-nav11{border-radius:0}.public-home11 .public11{margin:0 -18px}.public-home11 .stadium11{min-height:420px}
 @media(max-width:720px){.public-home11 .stadium11{min-height:300px}}
+/* LJFC Team Banner */
+.public-home11 .stadium11 {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 460px;
+    background: #101e43;
+}
+
+.stadium11::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    aspect-ratio: 3 / 2;
+    background: url('stadium.webp') center / contain no-repeat;
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 18%
+    );
+    z-index: 0;
+}
+
+.stadium11 > div {
+    position: relative;
+    z-index: 1;
+}
+
+/* Paparan telefon */
+@media (max-width: 900px) {
+    .public-home11 .stadium11 {
+        min-height: 0;
+        padding: 30px 20px calc(66.67% + 12px);
+        align-items: flex-start;
+    }
+
+    .stadium11::before {
+        top: auto;
+        bottom: 0;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            black 18%
+        );
+    }
+}
