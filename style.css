@@ -55,3 +55,36 @@
 .upload-summary{display:grid;gap:4px;background:#f0f4fa;border-radius:9px;padding:12px}
 .upload-summary span{font-size:13px;color:var(--muted)}
 @media(max-width:420px){.payment-card{gap:10px;align-items:center}.payment-actions button{font-size:12px;padding:9px 10px;white-space:normal}.payment-actions{max-width:48%}.payment-amount{font-size:20px}.payment-dialog{padding:18px}}
+[hidden]{display:none!important}
+.public11{margin:0 -18px;color:#142448}
+.public-nav11{display:flex;align-items:center;gap:14px;background:#101e43;color:white;padding:14px 24px;border-radius:14px 14px 0 0}
+.public-nav11 img{width:56px;height:56px;object-fit:contain;border-radius:8px}
+.public-nav11 strong{font-size:17px}
+.public-navlinks{display:flex;gap:20px;flex:1;justify-content:center}
+.public-navlinks a{color:white;text-decoration:none;font-size:14px;font-weight:600}
+.login-icon11{margin-left:auto;background:#ffffff17;padding:9px 12px;display:grid;place-items:center}
+.stadium11{min-height:340px;display:flex;align-items:center;background:linear-gradient(90deg,#07132ee8,#101e4340),url('stadium.webp') center/cover;background-color:#101e43;color:white;padding:46px 40px}
+.stadium11 h1{font-size:clamp(38px,6vw,76px);line-height:.98;letter-spacing:-.045em;font-weight:900;font-style:italic;margin:16px 0}
+.stadium11 p{font-size:22px;font-weight:700;font-style:italic;margin:0;border-bottom:4px solid #c9233c;padding-bottom:8px;display:inline-block}
+.public-body11{padding:16px 18px 28px}
+.public-grid11{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.public-panel11{min-width:0;background:#fff;border:1px solid #e0e5ef;padding:18px;border-radius:12px;box-shadow:0 4px 12px #101e430c}
+.public-panel11 h2{border-left:5px solid #c9233c;padding-left:10px;font-size:18px}
+#berita{margin-top:14px}
+.fixture11{border-top:1px solid #e0e5ef;padding:12px 0;overflow-wrap:anywhere}
+.fixture11 small{color:#64748b;display:block;margin-bottom:7px}
+.fixture11 strong{display:block;font-size:15px}
+.fixture11 p{font-size:13px;margin:5px 0;color:#53647b;white-space:pre-line}
+.score11{display:inline-block;background:#101e43;color:white;padding:4px 8px;border-radius:5px}
+.user11{border-top:1px solid #e0e5ef;padding:16px 0;display:grid;gap:8px;overflow-wrap:anywhere}
+.user11 fieldset{display:flex;gap:15px;flex-wrap:wrap;border:1px solid #dce4ef;border-radius:8px}
+.user11 button{justify-self:start}
+.detail11{display:grid;grid-template-columns:1fr 1.4fr;gap:9px;font-size:14px}.detail11 dt{color:#64748b}.detail11 dd{margin:0;overflow-wrap:anywhere}
+.finance-grid11{margin:18px 0 24px}
+.bar11{margin:12px 0}.bar11>div{display:flex;justify-content:space-between;gap:10px;font-size:13px}.bar11 progress{width:100%;accent-color:#18834e;height:14px}
+.content-row11{padding:10px 0;border-top:1px solid #e0e5ef}.content-row11 .fixture11{border:none}
+.content-dialog11{max-height:90dvh;overflow:auto;width:560px}.content-dialog11 label{margin-top:12px}
+@media(max-width:720px){.public11{margin:0}.public-grid11{grid-template-columns:1fr}.stadium11{min-height:270px;padding:28px 20px}.public-nav11{padding:12px;gap:8px}.public-nav11 strong{font-size:12px}.public-nav11 img{width:38px;height:38px}.public-navlinks{display:none}.public-body11{padding:12px 0}}
+@media print{header,nav,#export11,#print11,.hero,.form-grid,#toast{display:none!important}body,main,.panel{background:white;max-width:none;padding:0;margin:0;box-shadow:none}.table-wrap{overflow:visible}table{min-width:0}}
+.public-home11>header{display:none}.public-home11 main{max-width:1440px;padding:0 18px 40px}.public-home11 .public-nav11{border-radius:0}.public-home11 .public11{margin:0 -18px}.public-home11 .stadium11{min-height:420px}
+@media(max-width:720px){.public-home11 .stadium11{min-height:300px}}
